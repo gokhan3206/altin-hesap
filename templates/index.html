@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altın Hesaplama</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6f8;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+    .card {
+      max-width: 430px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 18px;
+      text-align: center;
+    }
+    .row {
+      margin-top: 10px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #111827;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 18px;
+      padding: 14px;
+      background: #f3f4f6;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      min-height: 26px;
+    }
+    .muted {
+      color: #666;
+      font-size: 13px;
+      margin-top: 12px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Altın Hesaplama</h1>
+
+    <button onclick="otomatikGetir()">Otomatik Veri Çek</button>
+
+    <div class="row" id="x">22 Ayar Gram Satış (x): -</div>
+    <div class="row" id="y">22 Ayar Hurda Alış (y): -</div>
+    <div class="result" id="sonuc">Sonuç: -</div>
+    <div class="muted" id="kaynak">Kaynak: -</div>
+    <div class="muted">Formül: ((x × 1.085) - y) × 100 / y</div>
+  </div>
+
+  <script>
+    async function otomatikGetir() {
+      const sonuc = document.getElementById("sonuc");
+      sonuc.textContent = "Yükleniyor...";
+
+      try {
+        const r = await fetch("/api/fiyat");
+        const data = await r.json();
+
+        if (!data.ok) {
+          sonuc.textContent = "Hata oluştu";
+          alert(data.error || "Veri alınamadı.");
+          return;
+        }
+
+        document.getElementById("x").textContent =
+          "22 Ayar Gram Satış (x): " + data.x.toFixed(2);
+
+        document.getElementById("y").textContent =
+          "22 Ayar Hurda Alış (y): " + data.y.toFixed(2);
+
+        document.getElementById("sonuc").textContent =
+          "Sonuç: %" + data.sonuc.toFixed(2);
+
+        document.getElementById("kaynak").textContent =
+          "Kaynak: " + data.kaynak;
+      } catch (e) {
+        sonuc.textContent = "Hata oluştu";
+        alert("Sunucuya ulaşılamadı.");
+      }
+    }
+  </script>
+</body>
+</html>
